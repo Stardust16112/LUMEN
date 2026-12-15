@@ -2,7 +2,7 @@ import numpy as np
 from astropy.timeseries import BoxLeastSquares
 
 
-def run_bls(df, min_period=0.5, max_period=15.0):
+def run_bls(df, min_period=0.5, max_period=15.0, frequency_factor=0.5):
     """Search for repeating box-shaped dips. Returns the best candidate."""
     durations = np.arange(0.04, 0.22, 0.02)
     time = df["time"].values
@@ -14,7 +14,7 @@ def run_bls(df, min_period=0.5, max_period=15.0):
         durations,
         minimum_period=min_period,
         maximum_period=max_period,
-        frequency_factor=0.5,  # finer search grid
+        frequency_factor=frequency_factor,  # finer search grid
     )
     result = bls.power(periods, durations)
 
@@ -37,3 +37,8 @@ def peak_depth_percent(df, period, t0, half_width_hours=0.3):
     phase = ((df["time"] - t0 + 0.5 * period) % period) - 0.5 * period
     core = df[np.abs(phase) * 24 < half_width_hours]
     return float((1 - core["flux"].median()) * 100)
+def in_transit_points(df, period, t0, duration_hours, pad=1.5):
+    """Points that fall inside the predicted transit windows."""
+    phase = ((df["time"] - t0 + 0.5 * period) % period) - 0.5 * period
+    half_window = (duration_hours / 24) * pad / 2
+    return df[np.abs(phase) < half_window]

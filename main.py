@@ -1,7 +1,7 @@
 import matplotlib.pyplot as plt
 from src.data_loader import load_csv
 from src.preprocessing import normalize, flatten, clip_upper_outliers, find_dips
-from src.transit_detector import run_bls, peak_depth_percent
+from src.transit_detector import run_bls, peak_depth_percent, in_transit_points
 from src.validation import compare
 from src.visualization import plot_lightcurve, plot_periodogram, plot_folded
 
@@ -27,7 +27,10 @@ compare("Period (days)", result["period"], 2.470613)
 compare("Depth, box (%)", result["depth_percent"], 1.60)
 compare("Depth, peak (%)", peak, 1.60)
 
-plot_lightcurve(df, dips, "Cleaned light curve")
+transits = in_transit_points(df, result["period"], result["t0"], result["duration_hours"])
+n_transits = len(set(((transits["time"] - result["t0"]) / result["period"]).round()))
+print(f"\nTransits observed: {n_transits}")
+plot_lightcurve(df, transits, "Cleaned light curve with detected transits")
 plot_periodogram(result["periods"], result["power"], result["period"])
 plot_folded(df, result["period"], result["t0"])
 plt.show()
